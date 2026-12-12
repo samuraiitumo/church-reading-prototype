@@ -472,3 +472,37 @@ button, [role="button"], select, summary, input:not([type="checkbox"], [type="ra
 .chap-pick-title{margin:14px 0 0;font-size:17px}
 .chap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:12px}
 .chap-grid button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 0;font-size:15px;min-height:44px;cursor:pointer}
+
+      /* ---------------- 使徒轨迹地图 ---------------- */
+      .ap-note { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 0 0 12px; }
+      .ap-badge { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 1px 8px; vertical-align: 1px; }
+      .ap-b-s { background: var(--olive-soft); color: var(--olive); }
+      .ap-b-t { background: var(--gold-soft); color: var(--gold); }
+      .ap-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .ap-chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 7px 13px; font-size: 14px; cursor: pointer; min-height: 38px; }
+      .ap-chip small { font-size: 10.5px; color: var(--gold); font-weight: 700; margin-left: 3px; }
+      .ap-chip.on { background: var(--olive); border-color: var(--olive); color: #FFF9EC; font-weight: 700; }
+      .ap-chip.on small { color: #F6ECD4; }
+      .ap-summary { margin-bottom: 12px; }
+      .ap-summary .ap-name { font-size: 19px; font-weight: 900; }
+      .ap-summary .ap-sum { font-size: 13.5px; color: var(--muted); margin-top: 2px; line-height: 1.6; }
+      .ap-summary .ap-apnote { font-size: 12.5px; color: var(--rose); margin-top: 4px; line-height: 1.6; }
+      #apMap { height: 46vh; min-height: 300px; border-radius: 14px; border: 1px solid var(--line); z-index: 0; background: var(--surface-2); }
+      @media (prefers-color-scheme: dark) { #apMap .leaflet-tile { filter: brightness(.92) saturate(.9); } }
+      .ap-legend { font-size: 12px; color: var(--muted); margin: 8px 2px 14px; line-height: 1.6; }
+      .ap-pin { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; box-shadow: 0 2px 6px rgba(46,42,34,.35); }
+      .ap-pin-s { background: #4C5B3C; color: #FFF9EC; border: 2px solid #FFF9EC; }
+      .ap-pin-t { background: #FFF9EC; color: #B98F2E; border: 2.5px solid #B98F2E; }
+      .ap-pop { font-family: inherit; line-height: 1.65; }
+      .ap-pop .ap-pop-place { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+      .ap-pop .ap-pop-ref { font-size: 12px; color: #6F695B; margin-top: 3px; }
+      .ap-timeline { display: flex; flex-direction: column; gap: 8px; }
+      .ap-stop { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; cursor: pointer; }
+      .ap-stop.on { border-color: var(--olive); background: var(--olive-soft); }
+      .ap-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; margin-top: 1px; }
+      .ap-num-s { background: var(--olive); color: #FFF9EC; }
+      .ap-num-t { background: var(--surface); color: var(--gold); border: 2px solid var(--gold); }
+      .ap-stop-main { flex: 1; min-width: 0; }
+      .ap-stop-place { font-weight: 800; font-size: 15px; }
+      .ap-stop-event { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; margin-top: 1px; }
+      .ap-stop-ref { font-size: 12px; color: var(--muted); margin-top: 2px; }

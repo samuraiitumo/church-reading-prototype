@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
     <script src="config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -123,6 +124,9 @@
 
           <button class="btn btn-olive" id="openBibleBtn" style="width:100%;margin-top:14px">圣经阅读 · 自由查考 66 卷</button>
           <p style="font-size:12.5px;color:var(--muted);margin-top:8px">不在读经计划里，想查哪一卷、哪一章，点这里打开全文阅读。</p>
+
+          <button class="btn" id="openApostleBtn" style="width:100%;margin-top:14px;background:var(--surface);border:1.5px solid var(--olive);color:var(--olive)">使徒轨迹地图 · 十二使徒与后补两位</button>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:8px">在地图上看每位使徒走过的地方：圣经记载与教会传统分开标注，点标记看经文出处。</p>
 
           <div class="sec-head"><h2 id="calMonthTitle">2026年11月</h2><span class="cal-nav"><button id="calPrev" aria-label="上个月">‹</button><button id="calNext" aria-label="下个月">›</button></span></div>
           <div class="card cal">
@@ -643,9 +647,30 @@
         </div>
       </div>
 
+      <div class="sheet" id="apostleSheet" role="dialog" aria-label="使徒轨迹地图">
+        <div class="sheet-bar">
+          <button class="back" data-close-sheet aria-label="返回">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h3>使徒的人生轨迹</h3>
+          <div class="spacer"></div>
+        </div>
+        <div class="sheet-body">
+          <p class="ap-note">每一站分两类：<span class="ap-badge ap-b-s">圣经记载</span> 附经文出处；<span class="ap-badge ap-b-t">教会传统</span> 为圣经之外的传统，仅供参考，不作信仰依据。</p>
+          <div class="ap-chips" id="apChips"></div>
+          <div class="ap-summary" id="apSummary"></div>
+          <div id="apMap"></div>
+          <p class="ap-legend">橄榄绿实心钉＋实线＝圣经记载；金色空心钉＋虚线＝教会传统。点标记或下方站点看详情。</p>
+          <div class="ap-timeline" id="apTimeline"></div>
+          <p class="ap-note" id="apFoot"></p>
+        </div>
+      </div>
+
 <div class="toast" id="toast" role="status"></div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="apostles-data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
