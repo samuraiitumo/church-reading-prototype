@@ -1246,6 +1246,124 @@
   });
 
   /* ---------------- check-in ---------------- */
+
+  /* ---------------- 使徒轨迹地图 ---------------- */
+  var apMap = null, apLayer = null, apCur = 0, apMarkers = [];
+  function apEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function apData() { return (window.APOSTLES_DATA && window.APOSTLES_DATA.apostles) || []; }
+  function apBadge(src) {
+    return src === "scripture"
+      ? '<span class="ap-badge ap-b-s">圣经记载</span>'
+      : '<span class="ap-badge ap-b-t">教会传统</span>';
+  }
+  function apInitMap() {
+    if (apMap) return true;
+    if (typeof L === "undefined") {
+      $("#apMap").innerHTML = '<p style="padding:18px;font-size:13.5px;color:var(--muted)">地图载入失败（需要联网），下方站点列表仍可查看。</p>';
+      return false;
+    }
+    apMap = L.map("apMap", { scrollWheelZoom: true, attributionControl: true });
+    L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}", {
+      subdomains: ["1", "2", "3", "4"], maxZoom: 18, attribution: "© 高德地图"
+    }).addTo(apMap);
+    apLayer = L.layerGroup().addTo(apMap);
+    return true;
+  }
+  function apRenderChips() {
+    var h = "";
+    apData().forEach(function (a, i) {
+      h += '<button class="ap-chip' + (i === apCur ? " on" : "") + '" data-ap="' + i + '">' +
+        apEsc(a.name) + (i >= 12 ? "<small>后补</small>" : "") + "</button>";
+    });
+    $("#apChips").innerHTML = h;
+  }
+  function apSelect(idx) {
+    var list = apData();
+    if (!list.length) return;
+    apCur = Math.max(0, Math.min(idx, list.length - 1));
+    var a = list[apCur];
+    apRenderChips();
+    $("#apSummary").innerHTML =
+      '<div class="ap-name serif">' + apEsc(a.fullName) + "</div>" +
+      '<div class="ap-sum">' + apEsc(a.summary) + "</div>" +
+      (a.note ? '<div class="ap-apnote">' + apEsc(a.note) + "</div>" : "");
+    /* 时间线 */
+    var th = "";
+    a.stops.forEach(function (s, i) {
+      th += '<button class="ap-stop" data-ap-stop="' + i + '">' +
+        '<span class="ap-num ' + (s.source === "scripture" ? "ap-num-s" : "ap-num-t") + '">' + (i + 1) + "</span>" +
+        '<span class="ap-stop-main"><span class="ap-stop-place">' + apEsc(s.place) + "</span> " + apBadge(s.source) +
+        '<span class="ap-stop-event" style="display:block">' + apEsc(s.event) + "</span>" +
+        '<span class="ap-stop-ref" style="display:block">' + apEsc(s.ref) + "</span></span></button>";
+    });
+    $("#apTimeline").innerHTML = th;
+    $("#apFoot").textContent = apCur >= 12
+      ? "马提亚补满十二之数（使徒行传 1 章），保罗为复活主亲自选召的外邦人使徒；使徒职分是教会根基，一次性的（以弗所书 2:20）。"
+      : "名单据马太福音 10:2-4。马提亚与保罗为耶稣受难、复活之后后补的两位，见选择器末尾。";
+    /* 地图 */
+    apMarkers = [];
+    if (!apMap) return;
+    apLayer.clearLayers();
+    var seen = {}, pts = [];
+    a.stops.forEach(function (s, i) {
+      var key = s.lat.toFixed(2) + "," + s.lng.toFixed(2);
+      var dup = seen[key] || 0;
+      seen[key] = dup + 1;
+      var lat = s.lat + dup * 0.07, lng = s.lng + dup * 0.09;
+      pts.push([lat, lng]);
+      var icon = L.divIcon({
+        className: "", iconSize: [26, 26], iconAnchor: [13, 13],
+        html: '<div class="ap-pin ' + (s.source === "scripture" ? "ap-pin-s" : "ap-pin-t") + '">' + (i + 1) + "</div>"
+      });
+      var mk = L.marker([lat, lng], { icon: icon }).addTo(apLayer);
+      mk.bindPopup('<div class="ap-pop"><div class="ap-pop-place">' + (i + 1) + ". " + apEsc(s.place) + " " + apBadge(s.source) + "</div>" +
+        apEsc(s.event) + '<div class="ap-pop-ref">' + apEsc(s.ref) + "</div></div>");
+      mk.on("click", function () { apHighlightStop(i); });
+      apMarkers.push(mk);
+    });
+    for (var i = 0; i + 1 < pts.length; i++) {
+      var both = a.stops[i].source === "scripture" && a.stops[i + 1].source === "scripture";
+      L.polyline([pts[i], pts[i + 1]], both
+        ? { color: "#4C5B3C", weight: 3, opacity: 0.9 }
+        : { color: "#B98F2E", weight: 3, opacity: 0.9, dashArray: "6 6" }).addTo(apLayer);
+    }
+    if (pts.length) apMap.fitBounds(L.latLngBounds(pts).pad(0.12));
+  }
+  function apHighlightStop(i) {
+    $$("#apTimeline .ap-stop").forEach(function (el, j) { el.classList.toggle("on", i === j); });
+  }
+  function apFocusStop(i) {
+    apHighlightStop(i);
+    var mk = apMarkers[i];
+    if (apMap && mk) {
+      apMap.panTo(mk.getLatLng());
+      setTimeout(function () { mk.openPopup(); }, 250);
+    }
+  }
+  var apChipsEl = $("#apChips");
+  if (apChipsEl) apChipsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ap]");
+    if (b) apSelect(+b.getAttribute("data-ap"));
+  });
+  var apTlEl = $("#apTimeline");
+  if (apTlEl) apTlEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ap-stop]");
+    if (b) apFocusStop(+b.getAttribute("data-ap-stop"));
+  });
+  var oab = $("#openApostleBtn");
+  if (oab) oab.addEventListener("click", function () {
+    openSheet("apostleSheet");
+    setTimeout(function () {
+      apInitMap();
+      if (apMap) apMap.invalidateSize();
+      apSelect(apCur);
+    }, 80);
+  });
+
   $$("[data-checkin]").forEach(function (b) { b.setAttribute("data-orig", b.textContent); });
   function renderReaderCheckin(b, done, streak) {
     b.innerHTML = "✓" + (done && streak >= 2 ? '<span class="ck-badge">' + streak + "</span>" : "");
