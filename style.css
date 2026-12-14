@@ -487,7 +487,7 @@ button, [role="button"], select, summary, input:not([type="checkbox"], [type="ra
       .ap-summary .ap-name { font-size: 19px; font-weight: 900; }
       .ap-summary .ap-sum { font-size: 13.5px; color: var(--muted); margin-top: 2px; line-height: 1.6; }
       .ap-summary .ap-apnote { font-size: 12.5px; color: var(--rose); margin-top: 4px; line-height: 1.6; }
-      #apMap { height: 52vh; min-height: 300px; border-radius: 14px; border: 1px solid var(--line); z-index: 0; background: var(--surface-2); }
+      #apMap { height: 46vh; min-height: 300px; border-radius: 14px; border: 1px solid var(--line); z-index: 0; background: var(--surface-2); }
       @media (prefers-color-scheme: dark) { #apMap .leaflet-tile { filter: brightness(.92) saturate(.9); } }
       .ap-legend { font-size: 12px; color: var(--muted); margin: 8px 2px 14px; line-height: 1.6; }
       .ap-pin { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; box-shadow: 0 2px 6px rgba(46,42,34,.35); }
@@ -507,7 +507,7 @@ button, [role="button"], select, summary, input:not([type="checkbox"], [type="ra
       .ap-stop-event { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; margin-top: 1px; }
       .ap-stop-ref { font-size: 12px; color: var(--muted); margin-top: 2px; }
       .ap-thumb { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
-      .ap-pop img { width: 100%; max-height: 138px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 5px; }
+      .ap-pop img { width: 100%; max-height: 230px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 5px; }
       .ap-pop-cap { font-size: 11.5px; color: #6F695B; margin-bottom: 6px; }
       .ap-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
       .ap-play { background: var(--olive); color: #FFF9EC; border: none; border-radius: 999px; padding: 9px 18px; font-size: 14.5px; font-weight: 800; cursor: pointer; min-height: 40px; }
@@ -517,5 +517,3 @@ button, [role="button"], select, summary, input:not([type="checkbox"], [type="ra
       .ap-char span { display: block; animation: apBob .45s ease-in-out infinite alternate; }
       @keyframes apBob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
       @media (prefers-reduced-motion: reduce) { .ap-char span { animation: none; } }
-      .ap-print { font-size: 15px; line-height: 20px; text-align: center; opacity: .8; }
-      .leaflet-popup-content { margin: 10px 14px; line-height: 1.55; }
