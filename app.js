@@ -1329,7 +1329,7 @@
         (s.img ? '<img loading="lazy" alt="" src="' + apImgUrl(s.img.file, 800) + '">' +
           '<div class="ap-pop-cap">《' + apEsc(s.img.title) + "》" + apEsc(s.img.artist) + " · " + apEsc(s.img.credit || "公有领域") + "</div>" : "") +
         '<div class="ap-pop-place">' + (i + 1) + ". " + apEsc(s.place) + " " + apBadge(s.source) + "</div>" +
-        apEsc(s.event) + '<div class="ap-pop-ref">' + apEsc(s.ref) + "</div></div>", { maxWidth: 320 });
+        apEsc(s.event) + '<div class="ap-pop-ref">' + apEsc(s.ref) + "</div></div>", { maxWidth: 300, autoPanPadding: [14, 14] });
       mk.on("click", function () { apHighlightStop(i); });
       apMarkers.push(mk);
     });
@@ -1355,7 +1355,7 @@
   }
 
   /* ---------------- 轨迹播放：小人行走 / 过海坐船 / 到站自动显示 ---------------- */
-  var apPlay = null, apChar = null, apTrail = null, apSpeed = 1;
+  var apPlay = null, apChar = null, apPrints = [], apSpeed = 1;
   function apPlayBtnLabel() {
     var b = $("#apPlayBtn");
     if (!b) return;
@@ -1365,8 +1365,8 @@
     if (apPlay && apPlay.raf) cancelAnimationFrame(apPlay.raf);
     apPlay = null;
     if (apChar && apMap) { apMap.removeLayer(apChar); }
-    if (apTrail && apMap) { apMap.removeLayer(apTrail); }
-    apChar = null; apTrail = null;
+    if (apMap) apPrints.forEach(function (m) { apMap.removeLayer(m); });
+    apChar = null; apPrints = [];
     apPlayBtnLabel();
   }
   function apCharIcon(boat) {
@@ -1399,9 +1399,8 @@
     if (!apMap || apMarkers.length < 2) return;
     apStopPlay();
     var a = apData()[apCur];
-    apTrail = L.polyline([], { color: "#A85B4A", weight: 4, opacity: 0.85 }).addTo(apMap);
     apChar = L.marker(apMarkers[0].getLatLng(), { icon: apCharIcon(false), zIndexOffset: 1000 }).addTo(apMap);
-    apPlay = { seg: 0, phase: "dwell", acc: 0, baseDur: 1800, lastTs: 0, paused: false, raf: 0, stops: a.stops };
+    apPlay = { seg: 0, phase: "dwell", acc: 0, baseDur: 2400, lastTs: 0, paused: false, raf: 0, stops: a.stops };
     apArrive(0);
     apPlayBtnLabel();
     apPlay.raf = requestAnimationFrame(apPlayStep);
@@ -1427,14 +1426,16 @@
         p.phase = "travel";
         var a = apMarkers[p.seg].getLatLng(), b2 = apMarkers[p.seg + 1].getLatLng();
         p.boat = stops[p.seg + 1].via === "boat";
-        p.baseDur = Math.max(1100, Math.min(4200, 900 + apDistKm(a, b2) * 1.1));
+        p.segDist = apDistKm(a, b2);
+        p.baseDur = Math.max(2000, Math.min(7500, 1700 + p.segDist * 2.4));
+        p.lastPrint = -1;
         apChar.setIcon(apCharIcon(p.boat));
         apMap.closePopup();
         apMap.fitBounds(L.latLngBounds([a, b2]).pad(0.35));
       } else {
         p.seg += 1;
         p.phase = "dwell";
-        p.baseDur = 2600;
+        p.baseDur = 3400;
         apChar.setLatLng(apMarkers[p.seg].getLatLng());
         apChar.setIcon(apCharIcon(false));
         apArrive(p.seg);
@@ -1443,7 +1444,20 @@
       var t = Math.min(1, p.acc / p.baseDur);
       var pos = apSegPoint(apMarkers[p.seg].getLatLng(), apMarkers[p.seg + 1].getLatLng(), t, p.boat);
       apChar.setLatLng(pos);
-      apTrail.addLatLng(pos);
+      var travelled = t * (p.segDist || 0);
+      var gap = Math.max(3, Math.min(70, (p.segDist || 0) / 16));
+      if (travelled - p.lastPrint >= gap) {
+        p.lastPrint = travelled;
+        var n = apPrints.length;
+        var print = L.marker(pos, {
+          interactive: false,
+          icon: L.divIcon({
+            className: "", iconSize: [20, 20], iconAnchor: [10, 10],
+            html: '<div class="ap-print" style="transform:rotate(' + (n % 2 ? 16 : -16) + 'deg)">' + (p.boat ? "🌊" : "👣") + "</div>"
+          })
+        }).addTo(apMap);
+        apPrints.push(print);
+      }
       apMap.panTo(pos, { animate: false });
     }
     p.raf = requestAnimationFrame(apPlayStep);
