@@ -1260,6 +1260,9 @@
       ? '<span class="ap-badge ap-b-s">圣经记载</span>'
       : '<span class="ap-badge ap-b-t">教会传统</span>';
   }
+  function apImgUrl(file, w) {
+    return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file) + "?width=" + w;
+  }
   function apInitMap() {
     if (apMap) return true;
     if (typeof L === "undefined") {
@@ -1296,6 +1299,7 @@
     a.stops.forEach(function (s, i) {
       th += '<button class="ap-stop" data-ap-stop="' + i + '">' +
         '<span class="ap-num ' + (s.source === "scripture" ? "ap-num-s" : "ap-num-t") + '">' + (i + 1) + "</span>" +
+        (s.img ? '<img class="ap-thumb" loading="lazy" alt="" src="' + apImgUrl(s.img.file, 200) + '">' : "") +
         '<span class="ap-stop-main"><span class="ap-stop-place">' + apEsc(s.place) + "</span> " + apBadge(s.source) +
         '<span class="ap-stop-event" style="display:block">' + apEsc(s.event) + "</span>" +
         '<span class="ap-stop-ref" style="display:block">' + apEsc(s.ref) + "</span></span></button>";
@@ -1320,8 +1324,11 @@
         html: '<div class="ap-pin ' + (s.source === "scripture" ? "ap-pin-s" : "ap-pin-t") + '">' + (i + 1) + "</div>"
       });
       var mk = L.marker([lat, lng], { icon: icon }).addTo(apLayer);
-      mk.bindPopup('<div class="ap-pop"><div class="ap-pop-place">' + (i + 1) + ". " + apEsc(s.place) + " " + apBadge(s.source) + "</div>" +
-        apEsc(s.event) + '<div class="ap-pop-ref">' + apEsc(s.ref) + "</div></div>");
+      mk.bindPopup('<div class="ap-pop">' +
+        (s.img ? '<img loading="lazy" alt="" src="' + apImgUrl(s.img.file, 800) + '">' +
+          '<div class="ap-pop-cap">《' + apEsc(s.img.title) + "》" + apEsc(s.img.artist) + " · " + apEsc(s.img.credit || "公有领域") + "</div>" : "") +
+        '<div class="ap-pop-place">' + (i + 1) + ". " + apEsc(s.place) + " " + apBadge(s.source) + "</div>" +
+        apEsc(s.event) + '<div class="ap-pop-ref">' + apEsc(s.ref) + "</div></div>", { maxWidth: 320 });
       mk.on("click", function () { apHighlightStop(i); });
       apMarkers.push(mk);
     });
