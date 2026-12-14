@@ -1285,6 +1285,7 @@
     $("#apChips").innerHTML = h;
   }
   function apSelect(idx) {
+    apStopPlay();
     var list = apData();
     if (!list.length) return;
     apCur = Math.max(0, Math.min(idx, list.length - 1));
@@ -1344,6 +1345,7 @@
     $$("#apTimeline .ap-stop").forEach(function (el, j) { el.classList.toggle("on", i === j); });
   }
   function apFocusStop(i) {
+    apStopPlay();
     apHighlightStop(i);
     var mk = apMarkers[i];
     if (apMap && mk) {
@@ -1351,6 +1353,113 @@
       setTimeout(function () { mk.openPopup(); }, 250);
     }
   }
+
+  /* ---------------- 轨迹播放：小人行走 / 过海坐船 / 到站自动显示 ---------------- */
+  var apPlay = null, apChar = null, apTrail = null, apSpeed = 1;
+  function apPlayBtnLabel() {
+    var b = $("#apPlayBtn");
+    if (!b) return;
+    b.textContent = !apPlay ? "▶ 播放轨迹" : (apPlay.paused ? "▶ 继续" : "❚❚ 暂停");
+  }
+  function apStopPlay() {
+    if (apPlay && apPlay.raf) cancelAnimationFrame(apPlay.raf);
+    apPlay = null;
+    if (apChar && apMap) { apMap.removeLayer(apChar); }
+    if (apTrail && apMap) { apMap.removeLayer(apTrail); }
+    apChar = null; apTrail = null;
+    apPlayBtnLabel();
+  }
+  function apCharIcon(boat) {
+    return L.divIcon({
+      className: "", iconSize: [36, 36], iconAnchor: [18, 18],
+      html: '<div class="ap-char"><span>' + (boat ? "⛵" : "🚶") + "</span></div>"
+    });
+  }
+  function apDistKm(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function apSegPoint(a, b, t, boat) {
+    var lat = a.lat + (b.lat - a.lat) * t, lng = a.lng + (b.lng - a.lng) * t;
+    if (boat) { /* 海路走一道弧线 */
+      var bulge = Math.sin(t * Math.PI) * 0.12;
+      lat += (b.lng - a.lng) * bulge * 0.6;
+      lng -= (b.lat - a.lat) * bulge * 0.6;
+    }
+    return L.latLng(lat, lng);
+  }
+  function apArrive(i) {
+    apHighlightStop(i);
+    var mk = apMarkers[i];
+    if (mk) mk.openPopup();
+  }
+  function apStartPlay() {
+    if (!apMap || apMarkers.length < 2) return;
+    apStopPlay();
+    var a = apData()[apCur];
+    apTrail = L.polyline([], { color: "#A85B4A", weight: 4, opacity: 0.85 }).addTo(apMap);
+    apChar = L.marker(apMarkers[0].getLatLng(), { icon: apCharIcon(false), zIndexOffset: 1000 }).addTo(apMap);
+    apPlay = { seg: 0, phase: "dwell", acc: 0, baseDur: 1800, lastTs: 0, paused: false, raf: 0, stops: a.stops };
+    apArrive(0);
+    apPlayBtnLabel();
+    apPlay.raf = requestAnimationFrame(apPlayStep);
+  }
+  function apPlayStep(ts) {
+    if (!apPlay) return;
+    var sheet = $("#apostleSheet");
+    if (!sheet || !sheet.classList.contains("open")) { apStopPlay(); return; }
+    if (!apPlay.lastTs) apPlay.lastTs = ts;
+    if (!apPlay.paused) apPlay.acc += (ts - apPlay.lastTs) * apSpeed;
+    apPlay.lastTs = ts;
+    var p = apPlay, stops = p.stops;
+    if (p.acc >= p.baseDur) {
+      p.acc = 0;
+      if (p.phase === "dwell") {
+        if (p.seg >= stops.length - 1) { /* 播完 */
+          var doneSeg = p.seg;
+          apStopPlay();
+          apArrive(doneSeg);
+          var b = $("#apPlayBtn"); if (b) b.textContent = "↻ 重新播放";
+          return;
+        }
+        p.phase = "travel";
+        var a = apMarkers[p.seg].getLatLng(), b2 = apMarkers[p.seg + 1].getLatLng();
+        p.boat = stops[p.seg + 1].via === "boat";
+        p.baseDur = Math.max(1100, Math.min(4200, 900 + apDistKm(a, b2) * 1.1));
+        apChar.setIcon(apCharIcon(p.boat));
+        apMap.closePopup();
+        apMap.fitBounds(L.latLngBounds([a, b2]).pad(0.35));
+      } else {
+        p.seg += 1;
+        p.phase = "dwell";
+        p.baseDur = 2600;
+        apChar.setLatLng(apMarkers[p.seg].getLatLng());
+        apChar.setIcon(apCharIcon(false));
+        apArrive(p.seg);
+      }
+    } else if (p.phase === "travel") {
+      var t = Math.min(1, p.acc / p.baseDur);
+      var pos = apSegPoint(apMarkers[p.seg].getLatLng(), apMarkers[p.seg + 1].getLatLng(), t, p.boat);
+      apChar.setLatLng(pos);
+      apTrail.addLatLng(pos);
+      apMap.panTo(pos, { animate: false });
+    }
+    p.raf = requestAnimationFrame(apPlayStep);
+  }
+  var apPlayEl = $("#apPlayBtn");
+  if (apPlayEl) apPlayEl.addEventListener("click", function () {
+    if (!apPlay) { apStartPlay(); return; }
+    apPlay.paused = !apPlay.paused;
+    apPlayBtnLabel();
+  });
+  var apSpeedEl = $("#apSpeedBtn");
+  if (apSpeedEl) apSpeedEl.addEventListener("click", function () {
+    apSpeed = apSpeed >= 2 ? 1 : 2;
+    apSpeedEl.textContent = apSpeed + "×";
+  });
+
   var apChipsEl = $("#apChips");
   if (apChipsEl) apChipsEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-ap]");

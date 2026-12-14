@@ -509,3 +509,11 @@ button, [role="button"], select, summary, input:not([type="checkbox"], [type="ra
       .ap-thumb { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
       .ap-pop img { width: 100%; max-height: 230px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 5px; }
       .ap-pop-cap { font-size: 11.5px; color: #6F695B; margin-bottom: 6px; }
+      .ap-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .ap-play { background: var(--olive); color: #FFF9EC; border: none; border-radius: 999px; padding: 9px 18px; font-size: 14.5px; font-weight: 800; cursor: pointer; min-height: 40px; }
+      .ap-speed { background: var(--surface); color: var(--olive); border: 1.5px solid var(--olive); border-radius: 999px; padding: 8px 13px; font-size: 13.5px; font-weight: 800; cursor: pointer; min-height: 40px; }
+      .ap-play-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .ap-char { width: 36px; height: 36px; border-radius: 50%; background: #FFF9EC; border: 2.5px solid #4C5B3C; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 3px 8px rgba(46,42,34,.4); }
+      .ap-char span { display: block; animation: apBob .45s ease-in-out infinite alternate; }
+      @keyframes apBob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+      @media (prefers-reduced-motion: reduce) { .ap-char span { animation: none; } }
